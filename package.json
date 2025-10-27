@@ -1,0 +1,30 @@
+{
+  "name": "photo-gallery",
+  "version": "1.0.0",
+  "description": "Desktop photo gallery with album creation",
+  "main": "dist/main.js",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:renderer\" \"npm run dev:electron\"",
+    "dev:renderer": "vite",
+    "dev:electron": "tsc -p tsconfig.main.json && tsc src/main/preload.ts --outDir dist && electron .",
+    "build": "tsc -p tsconfig.main.json && tsc src/main/preload.ts --outDir dist && vite build",
+    "start": "electron ."
+  },
+  "keywords": ["electron", "photo", "gallery"],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/react": "^18.2.45",
+    "@types/react-dom": "^18.2.18",
+    "@vitejs/plugin-react": "^4.2.1",
+    "concurrently": "^8.2.2",
+    "electron": "^28.0.0",
+    "typescript": "^5.3.3",
+    "vite": "^5.0.8"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  }
+}
