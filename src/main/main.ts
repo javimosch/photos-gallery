@@ -3,6 +3,7 @@ import * as path from 'path';
 import * as fs from 'fs/promises';
 import * as os from 'os';
 import { registerGoogleAuthHandlers } from './google-auth';
+import { registerGooglePhotosSyncHandlers } from './google-photos-sync';
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -80,6 +81,7 @@ app.whenReady().then(() => {
 
   createWindow();
   registerGoogleAuthHandlers();
+  registerGooglePhotosSyncHandlers();
 });
 
 app.on('window-all-closed', () => {

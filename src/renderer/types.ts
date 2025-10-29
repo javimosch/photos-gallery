@@ -24,6 +24,11 @@ export interface ElectronAPI {
   startGoogleAuth(): Promise<void>;
   checkGoogleAuth(): Promise<boolean>;
   logoutGoogleAuth(): Promise<void>;
+  startGoogleSync(imagePaths: string[]): Promise<void>;
+  pauseGoogleSync(): void;
+  resumeGoogleSync(imagePaths: string[]): Promise<void>;
+  getSyncProgress(): Promise<import('../main/google-photos-sync').SyncProgress>;
+  onSyncProgressUpdate(callback: (progress: import('../main/google-photos-sync').SyncProgress) => void): void;
 }
 
 export interface ImageData {

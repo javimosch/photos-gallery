@@ -17,5 +17,11 @@ contextBridge.exposeInMainWorld('electron', {
   saveStarredData: (starredPaths: string[]) => ipcRenderer.invoke('save-starred-data', starredPaths),
   startGoogleAuth: () => ipcRenderer.invoke('google-auth-start'),
   checkGoogleAuth: () => ipcRenderer.invoke('google-auth-check'),
-  logoutGoogleAuth: () => ipcRenderer.invoke('google-auth-logout')
+  logoutGoogleAuth: () => ipcRenderer.invoke('google-auth-logout'),
+  startGoogleSync: (imagePaths: string[]) => ipcRenderer.invoke('start-google-sync', imagePaths, BrowserWindow.getFocusedWindow()?.id),
+  pauseGoogleSync: () => ipcRenderer.invoke('pause-google-sync'),
+  resumeGoogleSync: (imagePaths: string[]) => ipcRenderer.invoke('resume-google-sync', imagePaths, BrowserWindow.getFocusedWindow()?.id),
+  getSyncProgress: () => ipcRenderer.invoke('get-sync-progress'),
+  onSyncProgressUpdate: (callback: (progress: import('./google-photos-sync').SyncProgress) => void) =>
+    ipcRenderer.on('sync-progress-update', (_, p) => callback(p)),
 });
