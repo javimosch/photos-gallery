@@ -1,7 +1,6 @@
 import { OAuth2Client } from 'google-auth-library';
-import Store from 'electron-store';
-import { app, shell, ipcMain, BrowserWindow } from 'electron';
-import path from 'path';
+import * as Store from 'electron-store';
+import * as path from 'path';
 import { randomBytes } from 'crypto';
 
 const SCOPES = ['https://www.googleapis.com/auth/photoslibrary'];
