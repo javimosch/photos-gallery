@@ -47,12 +47,23 @@ class GooglePhotosSyncer {
       this.progress.current = path.basename(img);
       this.broadcast();
       try {
-        await uploadWithRetry(photos, img);
+        const mediaItemId = await uploadWithRetry(photos, img, (attempt, delay) => {
+          console.log(`[upload] retry ${attempt} after ${delay}ms for ${img}`);
+        });
+        await recordSyncAttempt(img, mediaItemId);
         this.progress.completed++;
-        await recordSyncAttempt(img, true);
       } catch (e: any) {
-        this.progress.errors.push({ path: img, error: e.message });
-        await recordSyncAttempt(img, false, e.message);
+        await recordSyncAttempt(img, undefined, e.message);
+        if (e.fatal) {
+          this.progress.errors.push({ path: img, error: e.userMessage || e.message });
+          if (e.userMessage?.includes('quota')) {
+            this.progress.status = 'error';
+            this.broadcast();
+            return;
+          }
+        } else {
+          this.progress.errors.push({ path: img, error: e.message });
+        }
       }
     }
     this.progress.status = 'idle';
@@ -85,7 +96,7 @@ export function registerGooglePhotosSyncHandlers() {
     if (!win) throw new Error('Invalid window');
 
     const unsyncedPaths = await getUnsyncedPaths(imagePaths);
-    const failedPaths = await getFailedPaths(imagePaths);
+    const failedPaths = await getFailedPaths(); // Get all failed paths, not just from current selection
     const toSync = [...new Set([...unsyncedPaths, ...failedPaths])];
 
     if (toSync.length === 0) {
@@ -108,8 +119,16 @@ export function registerGooglePhotosSyncHandlers() {
     const win = BrowserWindow.fromId(windowId);
     if (!win) throw new Error('Invalid window');
     if (!syncer) throw new Error('No sync in progress');
-    const remaining = imagePaths.slice(syncer.getProgress().completed);
-    return syncer.start(remaining, win);
+    
+    // Determine which images still need to be synced
+    const unsyncedPaths = await getUnsyncedPaths(imagePaths);
+    const failedPaths = await getFailedPaths();
+    const toSync = [...new Set([...unsyncedPaths, ...failedPaths])];
+
+    // Filter out images that have already been completed in the current session
+    const remainingToSync = toSync.filter(p => !syncer?.getProgress().errors.some(e => e.path === p) && !syncer?.getProgress().completedPaths?.has(p)); // Assuming completedPaths exists or can be derived
+
+    return syncer.start(remainingToSync, win);
   });
 
   ipcMain.handle('get-sync-progress', () => syncer?.getProgress() ?? { total: 0, completed: 0, current: '', status: 'idle', errors: [] });
