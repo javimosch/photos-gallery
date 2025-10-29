@@ -1,0 +1,81 @@
+.starred-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 20px;
+  gap: 20px;
+}
+
+.starred-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #3a3a3a;
+}
+
+.starred-header h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.starred-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.starred-actions .image-count {
+  color: #888;
+  font-size: 14px;
+}
+
+.starred-actions .clear-selection-btn {
+  padding: 8px 16px;
+  background: #4a4a4a;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.starred-actions .clear-selection-btn:hover {
+  background: #5a5a5a;
+}
+
+.starred-grid {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+.starred-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #888;
+}
+
+.starred-empty p {
+  margin: 8px 0;
+  font-size: 16px;
+}
+
+.starred-empty .hint {
+  font-size: 14px;
+  color: #666;
+}
+
+.starred-view .loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #888;
+}

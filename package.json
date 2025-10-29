@@ -10,7 +10,11 @@
     "build": "tsc -p tsconfig.main.json && tsc src/main/preload.ts --outDir dist && vite build",
     "start": "electron ."
   },
-  "keywords": ["electron", "photo", "gallery"],
+  "keywords": [
+    "electron",
+    "photo",
+    "gallery"
+  ],
   "author": "",
   "license": "ISC",
   "devDependencies": {

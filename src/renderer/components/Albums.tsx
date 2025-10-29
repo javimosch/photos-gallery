@@ -1,20 +1,46 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { AlbumData, ImageData } from '../types';
+import VirtualImageGrid from './VirtualImageGrid';
 import './Albums.css';
 
 interface AlbumsProps {
   targetFolder: string;
   selectedImages: Set<string>;
   setSelectedImages: (images: Set<string>) => void;
+  starredPaths: Set<string>;
+  onToggleStar: (imagePath: string) => void;
 }
 
-function Albums({ targetFolder, selectedImages, setSelectedImages }: AlbumsProps) {
+function Albums({ targetFolder, selectedImages, setSelectedImages, starredPaths, onToggleStar }: AlbumsProps) {
   const [albums, setAlbums] = useState<AlbumData[]>([]);
   const [selectedAlbum, setSelectedAlbum] = useState<AlbumData | null>(null);
   const [albumImages, setAlbumImages] = useState<ImageData[]>([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
   const [fullscreenImage, setFullscreenImage] = useState<number | null>(null);
+  const [maxImages, setMaxImages] = useState<number>(500);
+  const [showAll, setShowAll] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+
+  const displayedImages = useMemo(() => {
+    return showAll ? albumImages : albumImages.slice(0, maxImages);
+  }, [albumImages, maxImages, showAll]);
+
+  useEffect(() => {
+    const updateDimensions = () => {
+      if (containerRef.current) {
+        setDimensions({
+          width: containerRef.current.offsetWidth,
+          height: containerRef.current.offsetHeight
+        });
+      }
+    };
+
+    updateDimensions();
+    window.addEventListener('resize', updateDimensions);
+    return () => window.removeEventListener('resize', updateDimensions);
+  }, [selectedAlbum]);
 
   useEffect(() => {
     loadAlbums();
@@ -198,6 +224,9 @@ function Albums({ targetFolder, selectedImages, setSelectedImages }: AlbumsProps
         <div className="album-actions">
           <span className="image-count">
             {albumImages.length} {albumImages.length === 1 ? 'image' : 'images'}
+            {!showAll && albumImages.length > maxImages && (
+              <span className="limit-warning"> (showing {maxImages})</span>
+            )}
           </span>
           {selectedImages.size > 0 && (
             <>
@@ -216,6 +245,16 @@ function Albums({ targetFolder, selectedImages, setSelectedImages }: AlbumsProps
               </button>
             </>
           )}
+          {!showAll && albumImages.length > maxImages && (
+            <button className="show-all-btn" onClick={() => setShowAll(true)}>
+              Show All ({albumImages.length})
+            </button>
+          )}
+          {showAll && albumImages.length > maxImages && (
+            <button className="show-less-btn" onClick={() => setShowAll(false)}>
+              Show Less
+            </button>
+          )}
         </div>
       </div>
 
@@ -230,45 +269,21 @@ function Albums({ targetFolder, selectedImages, setSelectedImages }: AlbumsProps
           <p>No images in this album</p>
         </div>
       ) : (
-        <div className="album-images-grid">
-          {albumImages.map((image, index) => (
-            <div
-              key={image.path}
-              className={`album-image-item ${selectedImages.has(image.path) ? 'selected' : ''}`}
-              onClick={() => handleImageClick(image)}
-              onDoubleClick={() => handleImageDoubleClick(index)}
-            >
-              <img
-                src={`local-image://${encodeURIComponent(image.path)}`}
-                alt={image.name}
-                loading="lazy"
-              />
-              <button
-                className="delete-img-btn"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleDeleteImage(image.path, image.name);
-                }}
-                title="Delete from album"
-              >
-                🗑️
-              </button>
-              {selectedImages.has(image.path) && (
-                <div className="selection-indicator">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                    <circle cx="12" cy="12" r="11" fill="#4a9eff" stroke="white" strokeWidth="2"/>
-                    <path d="M7 12l3 3 7-7" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                </div>
-              )}
-              <div className="image-overlay">
-                <span className="image-name">{image.name}</span>
-                <span className="image-date">
-                  {image.date.toLocaleDateString()}
-                </span>
-              </div>
-            </div>
-          ))}
+        <div className="album-images-grid" ref={containerRef}>
+          {dimensions.width > 0 && dimensions.height > 0 ? (
+            <VirtualImageGrid
+              images={displayedImages}
+              selectedImages={selectedImages}
+              onImageClick={handleImageClick}
+              onImageDoubleClick={handleImageDoubleClick}
+              containerWidth={dimensions.width}
+              containerHeight={dimensions.height}
+              starredPaths={starredPaths}
+              onToggleStar={onToggleStar}
+            />
+          ) : (
+            <div className="loading-dimensions">Loading...</div>
+          )}
         </div>
       )}
 

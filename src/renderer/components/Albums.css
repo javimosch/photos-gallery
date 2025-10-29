@@ -423,3 +423,30 @@
 .clear-selection-btn:hover {
   background: #4a4a4a;
 }
+
+.show-all-btn,
+.show-less-btn {
+  padding: 8px 16px;
+  background: #4a9eff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.show-all-btn:hover,
+.show-less-btn:hover {
+  background: #3a8eef;
+  transform: translateY(-1px);
+}
+
+.loading-dimensions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #888;
+}

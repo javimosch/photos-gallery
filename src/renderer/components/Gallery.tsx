@@ -16,6 +16,8 @@ interface GalleryProps {
   setSelectionBasket: (basket: ImageData[]) => void;
   selectionMode: boolean;
   setSelectionMode: (mode: boolean) => void;
+  starredPaths: Set<string>;
+  onToggleStar: (imagePath: string) => void;
 }
 
 function Gallery({ 
@@ -29,7 +31,9 @@ function Gallery({
   selectionBasket,
   setSelectionBasket,
   selectionMode,
-  setSelectionMode
+  setSelectionMode,
+  starredPaths,
+  onToggleStar
 }: GalleryProps) {
   const [selectedYear, setSelectedYear] = useState<string>('all');
   const [selectedMonth, setSelectedMonth] = useState<string>('all');
@@ -190,6 +194,8 @@ function Gallery({
           images={filteredImages}
           selectedImages={selectedImages}
           onImageClick={handleImageClick}
+          starredPaths={starredPaths}
+          onToggleStar={onToggleStar}
         />
       </div>
 

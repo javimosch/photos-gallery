@@ -1,15 +1,35 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { ImageData } from '../types';
+import VirtualImageGrid from './VirtualImageGrid';
 import './ImageGrid.css';
 
 interface ImageGridProps {
   images: ImageData[];
   selectedImages: Set<string>;
   onImageClick: (image: ImageData) => void;
+  starredPaths?: Set<string>;
+  onToggleStar?: (imagePath: string) => void;
 }
 
-function ImageGrid({ images, selectedImages, onImageClick }: ImageGridProps) {
+function ImageGrid({ images, selectedImages, onImageClick, starredPaths, onToggleStar }: ImageGridProps) {
   const [fullscreenImage, setFullscreenImage] = useState<number | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+
+  useEffect(() => {
+    const updateDimensions = () => {
+      if (containerRef.current) {
+        setDimensions({
+          width: containerRef.current.offsetWidth,
+          height: containerRef.current.offsetHeight
+        });
+      }
+    };
+
+    updateDimensions();
+    window.addEventListener('resize', updateDimensions);
+    return () => window.removeEventListener('resize', updateDimensions);
+  }, []);
 
   useEffect(() => {
     if (fullscreenImage === null) return;
@@ -43,37 +63,19 @@ function ImageGrid({ images, selectedImages, onImageClick }: ImageGridProps) {
 
   return (
     <>
-      <div className="image-grid-container">
-        <div className="image-grid">
-          {images.map((image, index) => (
-            <div
-              key={image.path}
-              className={`image-item ${selectedImages.has(image.path) ? 'selected' : ''}`}
-              onClick={() => onImageClick(image)}
-              onDoubleClick={() => setFullscreenImage(index)}
-            >
-            <img
-              src={`local-image://${encodeURIComponent(image.path)}`}
-              alt={image.name}
-              loading="lazy"
-            />
-            {selectedImages.has(image.path) && (
-              <div className="selection-indicator">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                  <circle cx="12" cy="12" r="11" fill="#4a9eff" stroke="white" strokeWidth="2"/>
-                  <path d="M7 12l3 3 7-7" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </div>
-            )}
-            <div className="image-overlay">
-              <span className="image-name">{image.name}</span>
-              <span className="image-date">
-                {image.date.toLocaleDateString()}
-              </span>
-            </div>
-            </div>
-          ))}
-        </div>
+      <div className="image-grid-container" ref={containerRef}>
+        {dimensions.width > 0 && dimensions.height > 0 && (
+          <VirtualImageGrid
+            images={images}
+            selectedImages={selectedImages}
+            onImageClick={onImageClick}
+            onImageDoubleClick={setFullscreenImage}
+            containerWidth={dimensions.width}
+            containerHeight={dimensions.height}
+            starredPaths={starredPaths}
+            onToggleStar={onToggleStar}
+          />
+        )}
       </div>
 
       {fullscreenImage !== null && (
