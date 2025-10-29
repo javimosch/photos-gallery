@@ -176,3 +176,16 @@
   color: #666;
   font-size: 13px;
 }
+
+.danger-btn {
+  margin-top: 0.5rem;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.9rem;
+  border: 1px solid #e76f51;
+  background: #fff;
+  color: #e76f51;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.danger-btn:hover { background: #e76f51; color: #fff; }

@@ -24,4 +24,5 @@ contextBridge.exposeInMainWorld('electron', {
   getSyncProgress: () => ipcRenderer.invoke('get-sync-progress'),
   onSyncProgressUpdate: (callback: (progress: import('../main/google-photos-sync').SyncProgress) => void) =>
     ipcRenderer.on('sync-progress-update', (_, p) => callback(p)),
+  clearSyncHistory: () => ipcRenderer.invoke('clear-sync-history'),
 });

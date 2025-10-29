@@ -4,6 +4,7 @@ import * as fs from 'fs/promises';
 import * as os from 'os';
 import { registerGoogleAuthHandlers } from './google-auth';
 import { registerGooglePhotosSyncHandlers } from './google-photos-sync';
+import { clearSyncHistory } from './sync-state';
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -304,3 +305,5 @@ ipcMain.handle('save-starred-data', async (_, starredPaths: string[]) => {
     throw error;
   }
 });
+
+ipcMain.handle('clear-sync-history', () => clearSyncHistory());

@@ -29,6 +29,7 @@ export interface ElectronAPI {
   resumeGoogleSync(imagePaths: string[]): Promise<void>;
   getSyncProgress(): Promise<import('../main/google-photos-sync').SyncProgress>;
   onSyncProgressUpdate(callback: (progress: import('../main/google-photos-sync').SyncProgress) => void): void;
+  clearSyncHistory(): Promise<void>;
 }
 
 export interface ImageData {

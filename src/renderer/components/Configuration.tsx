@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import './Configuration.css';
 import { GoogleAuthPanel } from './GoogleAuthPanel';
+import { clearSyncHistory } from '../../../main/sync-state';
 
 interface ConfigurationProps {
   sourceFolders: string[];
@@ -49,6 +50,12 @@ function Configuration({
 
   const handleRemoveSourceFolder = (index: number) => {
     setSourceFolders(sourceFolders.filter((_, i) => i !== index));
+  };
+
+  const handleClearSyncHistory = async () => {
+    if (!confirm('Reset all sync records? starred photos will upload again.')) return;
+    await window.electron.clearSyncHistory();
+    alert('Sync history cleared.');
   };
 
   const isValid = sourceFolders.length > 0 && targetFolder;
@@ -120,6 +127,7 @@ function Configuration({
         <div className="config-section">
           <h2>Google Photos</h2>
           <GoogleAuthPanel />
+          <button className="danger-btn" onClick={handleClearSyncHistory}>Clear Sync History</button>
         </div>
 
         {error && <div className="error-message">{error}</div>}

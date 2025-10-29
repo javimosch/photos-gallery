@@ -3,6 +3,8 @@ import { OAuth2Client } from 'google-auth-library';
 import * as fs from 'fs/promises';
 import * as path from 'path';
 import { ipcMain, BrowserWindow } from 'electron';
+import { recordSyncAttempt, getUnsyncedPaths, getFailedPaths } from './sync-state';
+import { uploadWithRetry } from './upload-with-retry';
 
 export interface SyncProgress {
   total: number;
@@ -45,31 +47,16 @@ class GooglePhotosSyncer {
       this.progress.current = path.basename(img);
       this.broadcast();
       try {
-        await this.uploadWithRetry(photos, img);
+        await uploadWithRetry(photos, img);
         this.progress.completed++;
+        await recordSyncAttempt(img, true);
       } catch (e: any) {
         this.progress.errors.push({ path: img, error: e.message });
+        await recordSyncAttempt(img, false, e.message);
       }
     }
     this.progress.status = 'idle';
     this.broadcast();
-  }
-
-  private async uploadWithRetry(photos: photoslibrary_v1.Photoslibrary, imgPath: string, retries = 3) {
-    const media = await fs.readFile(imgPath);
-    const filename = path.basename(imgPath);
-    for (let i = 0; i < retries; i++) {
-      try {
-        await photos.mediaItems.upload({
-          requestBody: { description: filename },
-          media: { mimeType: 'image/jpeg', body: media },
-        });
-        return;
-      } catch (e: any) {
-        if (i === retries - 1) throw e;
-        await new Promise((r) => setTimeout(r, 2 ** i * 1000)); // exponential back-off
-      }
-    }
   }
 
   pause() {
@@ -96,8 +83,18 @@ export function registerGooglePhotosSyncHandlers() {
     if (!oauth) throw new Error('Not authenticated');
     const win = BrowserWindow.fromId(windowId);
     if (!win) throw new Error('Invalid window');
+
+    const unsyncedPaths = await getUnsyncedPaths(imagePaths);
+    const failedPaths = await getFailedPaths(imagePaths);
+    const toSync = [...new Set([...unsyncedPaths, ...failedPaths])];
+
+    if (toSync.length === 0) {
+      console.log('No new or failed images to sync.');
+      return;
+    }
+
     syncer = new GooglePhotosSyncer(oauth);
-    return syncer.start(imagePaths, win);
+    return syncer.start(toSync, win);
   });
 
   ipcMain.handle('pause-google-sync', () => {
