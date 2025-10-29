@@ -18,6 +18,9 @@ export interface ElectronAPI {
   deleteAlbumImage: (imagePath: string) => Promise<{ success: boolean; error?: string }>;
   loadConfig: () => Promise<Config | null>;
   saveConfig: (config: Config) => Promise<{ success: boolean; error?: string }>;
+  toggleStarred: (imagePath: string) => Promise<void>;
+  getStarredImages: () => Promise<string[]>;
+  saveStarredData: (starredPaths: string[]) => Promise<void>;
 }
 
 export interface ImageData {

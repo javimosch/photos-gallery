@@ -7,6 +7,7 @@ let mainWindow: BrowserWindow | null = null;
 
 const CONFIG_DIR = path.join(os.homedir(), '.photo-gallery');
 const CONFIG_FILE = path.join(CONFIG_DIR, 'db.json');
+const STARRED_FILE = path.join(CONFIG_DIR, 'starred.json');
 
 interface Config {
   sourceFolders: string[];
@@ -61,11 +62,16 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
-  // Register file protocol for local images
+  // Register file protocol for local images with caching
   protocol.registerFileProtocol('local-image', (request, callback) => {
     const url = request.url.replace('local-image://', '');
     try {
-      return callback(decodeURIComponent(url));
+      return callback({
+        path: decodeURIComponent(url),
+        headers: {
+          'Cache-Control': 'public, max-age=31536000, immutable'
+        }
+      });
     } catch (error) {
       console.error(error);
     }
@@ -246,5 +252,51 @@ ipcMain.handle('save-config', async (_, config: Config) => {
     return { success: true };
   } catch (error) {
     return { success: false, error: String(error) };
+  }
+});
+
+// Starred photos handlers
+ipcMain.handle('toggle-starred', async (_, imagePath: string) => {
+  try {
+    await ensureConfigDir();
+    let starredPaths: string[] = [];
+    
+    try {
+      const data = await fs.readFile(STARRED_FILE, 'utf-8');
+      starredPaths = JSON.parse(data);
+    } catch {
+      // File doesn't exist yet
+    }
+    
+    const index = starredPaths.indexOf(imagePath);
+    if (index === -1) {
+      starredPaths.push(imagePath);
+    } else {
+      starredPaths.splice(index, 1);
+    }
+    
+    await fs.writeFile(STARRED_FILE, JSON.stringify(starredPaths, null, 2));
+  } catch (error) {
+    console.error('Error toggling starred:', error);
+    throw error;
+  }
+});
+
+ipcMain.handle('get-starred-images', async () => {
+  try {
+    const data = await fs.readFile(STARRED_FILE, 'utf-8');
+    return JSON.parse(data) as string[];
+  } catch {
+    return [];
+  }
+});
+
+ipcMain.handle('save-starred-data', async (_, starredPaths: string[]) => {
+  try {
+    await ensureConfigDir();
+    await fs.writeFile(STARRED_FILE, JSON.stringify(starredPaths, null, 2));
+  } catch (error) {
+    console.error('Error saving starred data:', error);
+    throw error;
   }
 });
