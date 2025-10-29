@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "concurrently \"npm run dev:renderer\" \"npm run dev:electron\"",
     "dev:renderer": "vite",
-    "dev:electron": "tsc -p tsconfig.main.json && tsc src/main/preload.ts --outDir dist && electron .",
+    "dev:electron": "tsc -p tsconfig.main.json && electron .",
     "build": "tsc -p tsconfig.main.json && tsc src/main/preload.ts --outDir dist && vite build",
     "start": "electron ."
   },
