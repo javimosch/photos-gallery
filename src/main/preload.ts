@@ -14,5 +14,8 @@ contextBridge.exposeInMainWorld('electron', {
     ipcRenderer.invoke('save-config', config),
   toggleStarred: (imagePath: string) => ipcRenderer.invoke('toggle-starred', imagePath),
   getStarredImages: () => ipcRenderer.invoke('get-starred-images'),
-  saveStarredData: (starredPaths: string[]) => ipcRenderer.invoke('save-starred-data', starredPaths)
+  saveStarredData: (starredPaths: string[]) => ipcRenderer.invoke('save-starred-data', starredPaths),
+  startGoogleAuth: () => ipcRenderer.invoke('google-auth-start'),
+  checkGoogleAuth: () => ipcRenderer.invoke('google-auth-check'),
+  logoutGoogleAuth: () => ipcRenderer.invoke('google-auth-logout')
 });

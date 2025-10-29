@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import './Configuration.css';
+import { GoogleAuthPanel } from './GoogleAuthPanel';
 
 interface ConfigurationProps {
   sourceFolders: string[];
@@ -114,6 +115,11 @@ function Configuration({
             />
             <span className="hint">Recommended: 200-500</span>
           </div>
+        </div>
+
+        <div className="config-section">
+          <h2>Google Photos</h2>
+          <GoogleAuthPanel />
         </div>
 
         {error && <div className="error-message">{error}</div>}

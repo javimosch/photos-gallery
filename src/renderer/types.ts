@@ -21,6 +21,9 @@ export interface ElectronAPI {
   toggleStarred: (imagePath: string) => Promise<void>;
   getStarredImages: () => Promise<string[]>;
   saveStarredData: (starredPaths: string[]) => Promise<void>;
+  startGoogleAuth(): Promise<void>;
+  checkGoogleAuth(): Promise<boolean>;
+  logoutGoogleAuth(): Promise<void>;
 }
 
 export interface ImageData {
