@@ -1,5 +1,6 @@
 import { OAuth2Client } from 'google-auth-library';
-import * as Store from 'electron-store';
+import Store from 'electron-store';
+import { app, shell, ipcMain, BrowserWindow as BW } from 'electron';
 import * as path from 'path';
 import { randomBytes } from 'crypto';
 
@@ -8,7 +9,7 @@ const SCOPES = ['https://www.googleapis.com/auth/photoslibrary'];
 const store = new Store<{ tokens?: unknown }>({
   name: 'google-auth',
   cwd: path.join(app.getPath('userData'), 'secure'),
-  encryptionKey: randomBytes(32).toString('hex'), // simple in-app encryption
+  encryptionKey: randomBytes(32).toString('hex'),
 });
 
 let oauth2Client: OAuth2Client | null = null;
@@ -18,15 +19,15 @@ function getClient(): OAuth2Client {
     oauth2Client = new OAuth2Client(
       process.env.GOOGLE_CLIENT_ID!,
       process.env.GOOGLE_CLIENT_SECRET!,
-      'urn:ietf:wg:oauth:2.0:oob', // loop-back for desktop
+      'urn:ietf:wg:oauth:2.0:oob',
     );
-    const tk = store.get('tokens');
-    if (tk) oauth2Client.setCredentials(tk as any);
+  const tk = store.get('tokens');
+  if (tk) oauth2Client.setCredentials(tk as any);
   }
   return oauth2Client;
 }
 
-export async function startGoogleAuth(parent: BrowserWindow): Promise<void> {
+export async function startGoogleAuth(parent: BW): Promise<void> {
   const client = getClient();
   const url = client.generateAuthUrl({ access_type: 'offline', scope: SCOPES });
   await shell.openExternal(url);
@@ -42,7 +43,7 @@ export async function completeGoogleAuth(code: string): Promise<boolean> {
 
 export function getAuthStatus(): boolean {
   const client = getClient();
-  return client.credentials.access_token !== undefined;
+  return !!client.credentials.access_token;
 }
 
 export function logoutGoogleAuth(): void {
@@ -54,12 +55,11 @@ export function getAuthenticatedClient(): OAuth2Client | null {
   return getAuthStatus() ? getClient() : null;
 }
 
-// IPC glue
 export function registerGoogleAuthHandlers(): void {
   ipcMain.handle('google-auth-start', (_, parentId: number) => {
-    const win = BrowserWindow.fromId(parentId);
+    const win = BW.fromId(parentId);
     if (win) return startGoogleAuth(win);
   });
   ipcMain.handle('google-auth-check', () => getAuthStatus());
-  ipcMain.handle('google-auth-logout', () => logoutGoogleAuth());
+  ipcMain.handle('google-auth-logover', () => logoutGoogleAuth());
 }

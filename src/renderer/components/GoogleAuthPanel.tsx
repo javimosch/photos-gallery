@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import './GoogleAuthPanel.css';
 
 export const GoogleAuthPanel: React.FC = () => {
