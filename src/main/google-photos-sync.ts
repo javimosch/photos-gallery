@@ -1,4 +1,4 @@
-import { google, photoslibrary_v1 } from 'googleapis';
+import { google } from 'googleapis';
 import { OAuth2Client } from 'google-auth-library';
 import * as fs from 'fs/promises';
 import * as path from 'path';
@@ -12,6 +12,7 @@ export interface SyncProgress {
   current: string;
   status: 'idle' | 'syncing' | 'paused' | 'error';
   errors: Array<{ path: string; error: string }>;
+  completedPaths?: Set<string>;
 }
 
 class GooglePhotosSyncer {
@@ -36,7 +37,7 @@ class GooglePhotosSyncer {
     this.progress = { total: images.length, completed: 0, current: '', status: 'syncing', errors: [] };
     this.broadcast();
 
-    const photos = google.photoslibrary({ version: 'v1', auth: this.oauth });
+    const photos = (google.photoslibrary as any)({ version: 'v1', auth: this.oauth });
 
     for (const img of images) {
       if (this.pauseRequested) {

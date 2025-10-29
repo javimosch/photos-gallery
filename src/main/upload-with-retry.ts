@@ -1,4 +1,4 @@
-import { photoslibrary_v1 } from 'googleapis/build/src/apis/photoslibrary/v1'; // direct import
+import { google } from 'googleapis';
 import * as fs from 'fs/promises';
 import * as path from 'path';
 
@@ -6,7 +6,7 @@ const MAX_RETRIES = 3;
 const BACKOFF_BASE_MS = 1000;
 
 export async function uploadWithRetry(
-  photos: photoslibrary_v1.Photoslibrary, // <-- no google. prefix
+  photos: any,
   localPath: string,
   onRetry?: (attempt: number, delayMs: number) => void
 ): Promise<string> {
