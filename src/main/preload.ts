@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron';
+import { contextBridge, ipcRenderer, BrowserWindow } from 'electron';
 
 contextBridge.exposeInMainWorld('electron', {
   selectFolders: () => ipcRenderer.invoke('select-folders'),
@@ -18,10 +18,10 @@ contextBridge.exposeInMainWorld('electron', {
   startGoogleAuth: () => ipcRenderer.invoke('google-auth-start'),
   checkGoogleAuth: () => ipcRenderer.invoke('google-auth-check'),
   logoutGoogleAuth: () => ipcRenderer.invoke('google-auth-logout'),
-  startGoogleSync: (imagePaths: string[]) => ipcRenderer.invoke('start-google-sync', imagePaths, BrowserWindow.getFocusedWindow()?.id),
+  startGoogleSync: (imagePaths: string[]) => ipcRenderer.invoke('start-google-sync', imagePaths, require('@electron/remote').getCurrentWindow().id),
   pauseGoogleSync: () => ipcRenderer.invoke('pause-google-sync'),
-  resumeGoogleSync: (imagePaths: string[]) => ipcRenderer.invoke('resume-google-sync', imagePaths, BrowserWindow.getFocusedWindow()?.id),
+  resumeGoogleSync: (imagePaths: string[]) => ipcRenderer.invoke('resume-google-sync', imagePaths, require('@electron/remote').getCurrentWindow().id),
   getSyncProgress: () => ipcRenderer.invoke('get-sync-progress'),
-  onSyncProgressUpdate: (callback: (progress: import('./google-photos-sync').SyncProgress) => void) =>
+  onSyncProgressUpdate: (callback: (progress: import('../main/google-photos-sync').SyncProgress) => void) =>
     ipcRenderer.on('sync-progress-update', (_, p) => callback(p)),
 });
