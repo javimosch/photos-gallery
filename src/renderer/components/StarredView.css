@@ -79,3 +79,19 @@
   height: 100%;
   color: #888;
 }
+
+.sync-btn {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.9rem;
+  border: 1px solid #2a9d8f;
+  background: #fff;
+  color: #2a9d8f;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+
+.sync-btn:hover {
+  background: #2a9d8f;
+  color: #fff;
+}

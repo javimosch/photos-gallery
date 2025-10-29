@@ -1,0 +1,98 @@
+.sync-progress-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.sync-progress-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 1.5rem;
+  width: 90%;
+  max-width: 500px;
+  box-shadow: 0 4px 20px rgba(0,0,0,.2);
+}
+
+.sync-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.sync-header h3 { margin: 0; }
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.sync-idle { text-align: center; }
+.sync-idle button { margin-top: 1rem; }
+
+.sync-bar {
+  height: 8px;
+  background: #e0e0e0;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: .5rem;
+}
+
+.sync-bar-fill {
+  height: 100%;
+  background: #2a9d8f;
+  transition: width .3s;
+}
+
+.sync-stats {
+  display: flex;
+  justify-content: space-between;
+  font-size: .9rem;
+  color: #555;
+  margin-bottom: .25rem;
+}
+
+.sync-current {
+  font-size: .85rem;
+  color: #777;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 1rem;
+}
+
+.sync-controls {
+  display: flex;
+  gap: .5rem;
+  justify-content: flex-end;
+}
+
+.sync-controls button {
+  padding: .4rem .8rem;
+  border: 1px solid #ccc;
+  background: #fff;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.sync-controls button.primary {
+  background: #2a9d8f;
+  color: #fff;
+  border-color: #2a9d8f;
+}
+
+.sync-errors {
+  margin-top: 1rem;
+  font-size: .9rem;
+}
+
+.sync-errors summary { cursor: pointer; }
+.sync-errors ul { margin: .5rem 0 0 1.2rem; }
+.sync-errors li { margin-bottom: .25rem; }

@@ -2,6 +2,7 @@ import { useMemo, useRef, useState, useEffect } from 'react';
 import { ImageData } from '../types';
 import VirtualImageGrid from './VirtualImageGrid';
 import './StarredView.css';
+import { GoogleSyncProgress } from './GoogleSyncProgress';
 
 interface StarredViewProps {
   images: ImageData[];
@@ -20,6 +21,7 @@ function StarredView({
 }: StarredViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  const [showSync, setShowSync] = useState(false);
 
   const starredImages = useMemo(() => {
     return images.filter(img => starredPaths.has(img.path));
@@ -50,6 +52,8 @@ function StarredView({
     setSelectedImages(newSelected);
   };
 
+  const handleSync = () => setShowSync(true);
+
   return (
     <div className="starred-view">
       <div className="starred-header">
@@ -58,6 +62,9 @@ function StarredView({
           <span className="image-count">
             {starredImages.length} {starredImages.length === 1 ? 'image' : 'images'}
           </span>
+          {starredImages.length > 0 && (
+            <button className="sync-btn" onClick={handleSync}>Sync to Google Photos</button>
+          )}
           {selectedImages.size > 0 && (
             <button 
               className="clear-selection-btn" 
@@ -89,6 +96,9 @@ function StarredView({
           <div className="loading">Loading...</div>
         )}
       </div>
+      {showSync && (
+        <GoogleSyncProgress onClose={() => setShowSync(false)} starredPaths={starredPaths} />
+      )}
     </div>
   );
 }
